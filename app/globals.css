@@ -1,38 +1,119 @@
 @import "tailwindcss";
 
-@theme {
-  --variant-hover: @media (hover: hover) and (pointer: fine) {
-    &:hover
-  }
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-muted: var(--text-muted);
+  --color-accent: var(--accent);
+  --font-serif: "Newsreader", Georgia, Cambria, serif;
+  --font-sans: "Geist", system-ui, -apple-system, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+}
 
-  ;
+/* ── Dark Editorial Default ("Ink & Moss") ── */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0c100f;
+  --surface: #131817;
+  --surface-raised: #19201e;
+  --bg-glass: rgba(12, 16, 15, 0.92);
+  --text: #f0ede5;
+  --text-muted: #929b95;
+  --text-subtle: #646e68;
+  --border: rgba(240, 237, 229, 0.11);
+  --border-strong: rgba(240, 237, 229, 0.24);
+  --accent: #b7dc58;
+  --accent-hover: #c5e66d;
+  --accent-fg: #0c100f;
+  --accent-soft: rgba(183, 220, 88, 0.11);
+  --accent-ring: rgba(183, 220, 88, 0.3);
+  --warm-mark: #e4955d;
+  --frame-shadow: 0 32px 72px -28px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(240, 237, 229, 0.1);
+  --frame-shadow-hover: 0 38px 82px -24px rgba(0, 0, 0, 0.9), 0 0 0 1px rgba(183, 220, 88, 0.32);
+  --ambient-glow: radial-gradient(ellipse 62% 52% at 72% 48%, rgba(183, 220, 88, 0.085), transparent 72%);
+}
+
+/* ── Light Editorial Toggle ("Warm Paper") ── */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3f0e8;
+  --surface: #faf8f2;
+  --surface-raised: #ebe6da;
+  --bg-glass: rgba(243, 240, 232, 0.94);
+  --text: #161a17;
+  --text-muted: #535b55;
+  --text-subtle: #787d76;
+  --border: rgba(22, 26, 23, 0.13);
+  --border-strong: rgba(22, 26, 23, 0.3);
+  --accent: #2c5f38;
+  --accent-hover: #214a2b;
+  --accent-fg: #faf8f2;
+  --accent-soft: rgba(44, 95, 56, 0.09);
+  --accent-ring: rgba(44, 95, 56, 0.28);
+  --warm-mark: #b85c2d;
+  --frame-shadow: 0 26px 56px -24px rgba(22, 26, 23, 0.24), 0 0 0 1px rgba(22, 26, 23, 0.1);
+  --frame-shadow-hover: 0 32px 64px -22px rgba(22, 26, 23, 0.3), 0 0 0 1px rgba(44, 95, 56, 0.28);
+  --ambient-glow: radial-gradient(ellipse 62% 52% at 72% 48%, rgba(44, 95, 56, 0.075), transparent 72%);
 }
 
 html {
-  scroll-behavior: smooth;
-}
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  background-color: var(--bg);
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: "Geist", system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-serif-display {
+  font-family: "Newsreader", Georgia, Cambria, serif;
+  font-optical-sizing: auto;
+}
+
+/* Tactile real-screenshot frame — compositor-only transform transition */
+.screen-frame {
+  border-radius: 14px;
+  overflow: hidden;
+  box-shadow: var(--frame-shadow);
+  transition: transform 0.18s ease-out;
+  transform-style: preserve-3d;
+}
+
+.screen-frame:hover {
+  box-shadow: var(--frame-shadow-hover);
+}
+
+/* Clean editorial underline link */
+.ink-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border-strong);
+  transition: color 0.12s ease, border-color 0.12s ease;
+}
+
+.ink-link:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

@@ -1,169 +1,168 @@
 'use client';
-import React, { useState, useEffect, useRef } from 'react';
+
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
+import { Sun, Moon, Menu, X } from 'lucide-react';
 import Container from './Container';
+import { useTheme } from './ThemeProvider';
 
 const navItems = [
-    { name: 'Home', href: '#home' },
-    { name: 'Projects', href: '#projects' },
-    { name: 'Skills', href: '#skills' },
-    { name: 'Approach', href: '#approach' },
-    { name: 'About', href: '#about' },
-    { name: 'Contact', href: '#contact' },
+  { name: 'Work', href: '#work' },
+  { name: 'About', href: '#about' },
+  { name: 'Contact', href: '#contact' },
 ];
 
 const Navbar = () => {
-    const [activeSection, setActiveSection] = useState('Home');
-    const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-    const [indicatorStyle, setIndicatorStyle] = useState({ left: 0, width: 0 });
-    const navRefs = useRef<(HTMLAnchorElement | null)[]>([]);
-    const hasScrolled = useRef(false);
+  const [activeSection, setActiveSection] = useState<string>('');
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { theme, toggleTheme } = useTheme();
 
-    // Track user scroll to enable scroll spy
-    useEffect(() => {
-        const handleScroll = () => {
-            hasScrolled.current = true;
-        };
+  useEffect(() => {
+    const updateActive = () => {
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+      if (atBottom) {
+        setActiveSection('Contact');
+        return;
+      }
 
-        window.addEventListener('scroll', handleScroll, { once: true });
-        return () => window.removeEventListener('scroll', handleScroll);
-    }, []);
-
-    // IntersectionObserver-based scroll spy
-    useEffect(() => {
-        const observerOptions = {
-            root: null,
-            rootMargin: '-30% 0px -60% 0px', // Trigger when section is ~30-40% in view
-            threshold: 0
-        };
-
-        const observerCallback = (entries: IntersectionObserverEntry[]) => {
-            // Only update if user has scrolled
-            if (!hasScrolled.current) return;
-
-            entries.forEach((entry) => {
-                if (entry.isIntersecting) {
-                    const sectionId = entry.target.id;
-                    const navItem = navItems.find(item => item.href === `#${sectionId}`);
-                    if (navItem) {
-                        setActiveSection(navItem.name);
-                    }
-                }
-            });
-        };
-
-        const observer = new IntersectionObserver(observerCallback, observerOptions);
-
-        // Observe all sections
-        navItems.forEach(item => {
-            const section = document.querySelector(item.href);
-            if (section) {
-                observer.observe(section);
-            }
-        });
-
-        return () => observer.disconnect();
-    }, []);
-
-    // Update indicator position when active section changes
-    useEffect(() => {
-        const activeIndex = navItems.findIndex(item => item.name === activeSection);
-        const activeElement = navRefs.current[activeIndex];
-
-        if (activeElement) {
-            const { offsetLeft, offsetWidth } = activeElement;
-            setIndicatorStyle({
-                left: offsetLeft,
-                width: offsetWidth
-            });
+      const probeY = window.scrollY + window.innerHeight * 0.36;
+      let current = '';
+      for (const item of navItems) {
+        const el = document.querySelector<HTMLElement>(item.href);
+        if (el && el.offsetTop <= probeY) {
+          current = item.name;
         }
-    }, [activeSection]);
-
-    const handleNavClick = (name: string) => {
-        setActiveSection(name);
-        setIsMobileMenuOpen(false);
+      }
+      setActiveSection(current);
     };
 
-    return (
-        <nav className="fixed top-0 z-50 w-full border-b border-white/5 bg-slate-950/70 backdrop-blur-xl">
-            <Container className="flex h-20 items-center justify-between">
-                {/* Brand / Logo */}
-                <div className="text-xl font-bold bg-gradient-to-r from-sky-400 to-blue-500 bg-clip-text text-transparent">
-                    Portfolio
-                </div>
+    updateActive();
+    window.addEventListener('scroll', updateActive, { passive: true });
+    window.addEventListener('resize', updateActive, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', updateActive);
+      window.removeEventListener('resize', updateActive);
+    };
+  }, []);
 
-                {/* Desktop Navigation */}
-                <div className="hidden md:block relative">
-                    {/* Animated Active Indicator */}
-                    <div
-                        className="absolute bottom-0 h-0.5 bg-gradient-to-r from-cyan-400 to-blue-500 rounded-full shadow-[0_0_12px_rgba(6,182,212,0.6)] transition-all duration-500 ease-out"
-                        style={{
-                            left: `${indicatorStyle.left}px`,
-                            width: `${indicatorStyle.width}px`,
-                            transform: 'translateZ(0)', // Hardware acceleration
-                        }}
-                    />
+  const handleNavClick = (name: string) => {
+    setActiveSection(name);
+    setIsMobileMenuOpen(false);
+  };
 
-                    <ul className="flex items-center gap-8">
-                        {navItems.map((item, index) => (
-                            <li key={item.name}>
-                                <a
-                                    ref={(el) => { navRefs.current[index] = el; }}
-                                    href={item.href}
-                                    onClick={() => handleNavClick(item.name)}
-                                    className={`relative block py-2 text-sm font-medium transition-all duration-200 hover:-translate-y-0.5 hover:text-cyan-300 ${activeSection === item.name
-                                        ? 'text-cyan-400'
-                                        : 'text-white/60'
-                                        }`}
-                                    style={{ transform: 'translateZ(0)' }} // Hardware acceleration
-                                >
-                                    {item.name}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
+  return (
+    <header
+      className="fixed top-0 left-0 right-0 z-50 border-b border-[var(--border)]"
+      style={{
+        backgroundColor: 'var(--bg-glass)',
+      }}
+    >
+      <Container className="flex h-16 items-center justify-between gap-4">
+        {/* Wordmark */}
+        <a
+          href="#top"
+          onClick={() => handleNavClick('')}
+          className="font-serif-display text-lg font-medium tracking-tight text-[var(--text)] hover:opacity-80"
+        >
+          Boluwatife Ojo<span className="text-[var(--accent)]">.</span>
+        </a>
 
-                {/* Mobile Menu Button */}
-                <button
-                    className="text-slate-400 transition-colors hover:text-white md:hidden"
-                    onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-                    aria-label="Toggle menu"
-                >
-                    {isMobileMenuOpen ? (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-6 w-6">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M6 18 18 6M6 6l12 12" />
-                        </svg>
-                    ) : (
-                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="h-6 w-6">
-                            <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />
-                        </svg>
+        {/* Desktop Nav */}
+        <nav aria-label="Main navigation" className="hidden items-center gap-7 sm:flex">
+          <ul className="flex items-center gap-7">
+            {navItems.map((item) => {
+              const isActive = activeSection === item.name;
+              return (
+                <li key={item.name} className="relative">
+                  <a
+                    href={item.href}
+                    onClick={() => handleNavClick(item.name)}
+                    className={`relative block py-1 text-[13.5px] ${
+                      isActive
+                        ? 'font-medium text-[var(--text)]'
+                        : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                    }`}
+                  >
+                    {item.name}
+                    {isActive && (
+                      <motion.span
+                        layoutId="editorial-nav-underline"
+                        className="absolute bottom-0 left-0 right-0 h-px bg-[var(--accent)]"
+                        transition={{ type: 'spring', stiffness: 520, damping: 38 }}
+                      />
                     )}
-                </button>
-            </Container>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
 
-            {/* Mobile Menu Dropdown */}
-            {isMobileMenuOpen && (
-                <div className="absolute left-0 top-20 -z-10 w-full animate-mobile-menu border-b border-white/10 bg-slate-900/95 shadow-2xl backdrop-blur-xl md:hidden">
-                    <ul className="flex w-full flex-col p-4">
-                        {navItems.map((item) => (
-                            <li key={item.name} className="w-full">
-                                <a
-                                    href={item.href}
-                                    onClick={() => handleNavClick(item.name)}
-                                    className={`block w-full rounded-lg py-3 text-center text-lg font-medium tracking-wide transition-all duration-300 active:scale-95 ${activeSection === item.name
-                                        ? 'text-cyan-400 bg-cyan-500/10 shadow-[0_0_20px_rgba(6,182,212,0.2)] border-l-4 border-cyan-400'
-                                        : 'text-slate-400 hover:text-white hover:bg-white/5'
-                                        }`}
-                                >
-                                    {item.name}
-                                </a>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            )}
+          {/* Zero-delay instant theme toggle */}
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light paper' : 'dark ink'} theme`}
+            title={theme === 'dark' ? 'Switch to light paper theme' : 'Switch to dark ink theme'}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-95"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
         </nav>
-    );
+
+        {/* Mobile Controls */}
+        <div className="flex items-center gap-2 sm:hidden">
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full border border-[var(--border)] text-[var(--text-muted)] active:scale-95"
+          >
+            {theme === 'dark' ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+          </button>
+          <button
+            type="button"
+            onClick={() => setIsMobileMenuOpen((open) => !open)}
+            aria-label="Toggle menu"
+            aria-expanded={isMobileMenuOpen}
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--border)] text-[var(--text)]"
+          >
+            {isMobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+          </button>
+        </div>
+      </Container>
+
+      <AnimatePresence>
+        {isMobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.12 }}
+            className="border-b border-[var(--border)] bg-[var(--surface)] sm:hidden"
+          >
+            <ul className="flex flex-col px-4 py-3">
+              {navItems.map((item) => (
+                <li key={item.name}>
+                  <a
+                    href={item.href}
+                    onClick={() => handleNavClick(item.name)}
+                    className={`block py-2.5 text-sm ${
+                      activeSection === item.name
+                        ? 'font-medium text-[var(--accent)]'
+                        : 'text-[var(--text-muted)]'
+                    }`}
+                  >
+                    {item.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </header>
+  );
 };
 
 export default Navbar;

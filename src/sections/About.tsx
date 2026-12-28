@@ -1,88 +1,80 @@
+'use client';
+
+import React from 'react';
 import Image from 'next/image';
 import Container from '../components/Container';
+import { Reveal } from '../components/MotionPrimitives';
+
+const stackRows = [
+  { label: 'Frontend', value: 'React, Next.js, Vue 3, TypeScript, Tailwind CSS, Zustand' },
+  { label: 'Backend', value: 'Node.js, Express, REST APIs, Session Auth' },
+  { label: 'Data', value: 'SQLite, PostgreSQL, MongoDB, Firestore, Redis' },
+  { label: 'Shipping', value: 'Git, GitHub, Vercel, Render, Docker, Linux' },
+];
 
 const About = () => {
-    return (
-        <section id="about" className="relative overflow-hidden bg-slate-950 py-20 text-white md:py-32">
-            <Container>
-                {/* Section Header */}
-                <div className="mb-20 max-w-3xl">
-                    <h2 className="mb-6 text-3xl font-bold tracking-tight text-slate-200 sm:text-4xl md:text-5xl">
-                        About{' '}
-                        <span className="bg-gradient-to-r from-sky-400 to-blue-600 bg-clip-text text-transparent">
-                            Me
-                        </span>
-                    </h2>
+  return (
+    <section id="about" className="relative border-b border-[var(--border)] py-20 sm:py-24 lg:py-28">
+      <Container>
+        <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
+          {/* Portrait */}
+          <Reveal>
+            <div className="mx-auto max-w-[280px] lg:mx-0">
+              <div className="screen-frame aspect-[4/4.6] border border-[var(--border)] bg-[var(--surface)]">
+                <Image
+                  src="/profile-v2.jpg"
+                  alt="Boluwatife Ojo"
+                  width={560}
+                  height={640}
+                  className="h-full w-full object-cover"
+                />
+              </div>
+              <p className="mt-4 font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-subtle)]">
+                Boluwatife Ojo &middot; Full-Stack
+              </p>
+            </div>
+          </Reveal>
+
+          {/* Plain Human Bio + Hairline Stack Index */}
+          <Reveal delay={0.08}>
+            <p className="font-mono text-[11px] uppercase tracking-[0.18em] text-[var(--text-subtle)]">
+              About
+            </p>
+            <h2 className="font-serif-display mt-3 text-3xl font-normal leading-[1.15] tracking-[-0.02em] text-[var(--text)] sm:text-4xl">
+              I like building apps that feel easy to use and work well behind the scenes.
+            </h2>
+
+            <div className="mt-6 max-w-2xl space-y-4 text-[15.5px] leading-relaxed text-[var(--text-muted)]">
+              <p>
+                I work across the full stack, including interfaces, APIs, databases, and hosting. I
+                enjoy making everyday tools where the small details matter.
+              </p>
+              <p>
+                I built Good Ledger to track money clearly without fragile bank links. I built
+                Taskflow to fix the small layout and sync problems that make web task apps annoying
+                on a phone.
+              </p>
+            </div>
+
+            {/* Clean Typographic Stack Index (no boxes, no pills) */}
+            <dl className="mt-10 border-t border-[var(--border)]">
+              {stackRows.map((row) => (
+                <div
+                  key={row.label}
+                  className="grid gap-1 border-b border-[var(--border)] py-3.5 sm:grid-cols-[120px_1fr] sm:gap-6"
+                >
+                  <dt className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--text-subtle)] sm:pt-0.5">
+                    {row.label}
+                  </dt>
+                  <dd className="text-sm text-[var(--text)]/90">{row.value}</dd>
                 </div>
-
-                {/* Two Column Layout */}
-                <div className="grid gap-16 lg:grid-cols-2 lg:gap-24">
-                    {/* Left Column - Text Content */}
-                    <div className="max-w-2xl space-y-8 text-lg leading-relaxed">
-                        <p className="text-slate-300">
-                            I'm a full-stack engineer who ships reliable, production-ready software. I turn messy, ambiguous problems into systems that users can depend on.
-                        </p>
-
-                        <p className="text-slate-300">
-                            I recently built and launched <span className="font-semibold text-cyan-400">Taskflow</span>, fixing complex UI failures across browsers, devices, and rendering layers.
-                        </p>
-
-                        <p className="text-slate-300">
-                            I focus on speed, ownership, and making products stable under real-world pressure.
-                        </p>
-
-                        <p className="text-slate-400">
-                            I spend my time improving system design, scalability, and how teams move from idea to live product fast.
-                        </p>
-                    </div>
-
-                    {/* Right Column - Profile Card */}
-                    <div className="flex items-start justify-center lg:justify-end">
-                        <div className="group relative w-full max-w-sm overflow-hidden rounded-3xl border border-white/5 bg-slate-900/20 p-8 backdrop-blur-sm transition-all duration-200 hover:border-white/10 hover:bg-slate-900/30 active:border-white/10 active:bg-slate-900/30 active:scale-[0.98]">
-                            {/* Subtle Glow Overlay */}
-                            <div className="absolute inset-0 bg-gradient-to-br from-white/5 via-transparent to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
-
-                            <div className="relative space-y-6">
-                                {/* Avatar */}
-                                <div className="relative mx-auto h-32 w-32 overflow-hidden rounded-full border border-white/10 shadow-[0_0_20px_rgba(255,255,255,0.05)]">
-                                    <Image
-                                        src="/profile-v2.jpg"
-                                        alt="Profile Picture"
-                                        fill
-                                        className="object-cover"
-                                        sizes="(max-width: 768px) 128px, 128px"
-                                        priority
-                                    />
-                                </div>
-
-                                {/* Info */}
-                                <div className="space-y-3 text-center">
-                                    <h3 className="text-xl font-semibold text-white">
-                                        Full-Stack Engineer
-                                    </h3>
-                                    <p className="text-sm text-slate-400">
-                                        Building reliable systems that scale
-                                    </p>
-                                </div>
-
-                                {/* Quick Stats */}
-                                <div className="space-y-2 border-t border-white/5 pt-6">
-                                    <div className="flex items-center justify-between text-sm">
-                                        <span className="text-slate-500">Focus</span>
-                                        <span className="text-slate-300">Production-Ready Code</span>
-                                    </div>
-                                    <div className="flex items-center justify-between text-sm">
-                                        <span className="text-slate-500">Approach</span>
-                                        <span className="text-slate-300">Detail-Oriented</span>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </Container>
-        </section>
-    );
+              ))}
+            </dl>
+          </Reveal>
+        </div>
+      </Container>
+    </section>
+  );
 };
 
 export default About;

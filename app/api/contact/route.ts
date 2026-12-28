@@ -16,7 +16,7 @@ export async function POST(req: Request) {
             subject: `New Portfolio Message from ${name}`,
             replyTo: email,
             html: `
-                <h2 style="font-family:sans-serif;color:#0ea5e9;">New Portfolio Message</h2>
+                <h2 style="font-family:sans-serif;color:#2c5f38;">New Portfolio Message</h2>
                 <p style="font-family:sans-serif;"><strong>Name:</strong> ${name}</p>
                 <p style="font-family:sans-serif;"><strong>Email:</strong> ${email}</p>
                 <p style="font-family:sans-serif;"><strong>Message:</strong></p>
