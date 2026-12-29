@@ -93,12 +93,12 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
 
 const Projects = () => {
   return (
-    <section id="work" className="relative">
+    <section id="work" className="relative scroll-mt-16">
       {PROJECTS.map((project, idx) => (
         <article
           key={project.id}
           id={project.id}
-          className="border-b border-[var(--border)] py-20 sm:py-24 lg:py-32"
+          className="scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24 lg:py-32"
         >
           <Container>
             <Reveal>

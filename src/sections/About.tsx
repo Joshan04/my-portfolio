@@ -14,7 +14,7 @@ const stackRows = [
 
 const About = () => {
   return (
-    <section id="about" className="relative border-b border-[var(--border)] py-20 sm:py-24 lg:py-28">
+    <section id="about" className="relative scroll-mt-16 border-b border-[var(--border)] py-20 sm:py-24 lg:py-28">
       <Container>
         <div className="grid gap-12 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
           {/* Portrait */}

@@ -10,7 +10,7 @@ const Hero = () => {
   return (
     <section
       id="top"
-      className="relative flex min-h-[calc(100vh-4rem)] items-center overflow-hidden border-b border-[var(--border)] pt-24 pb-14 sm:pt-26 sm:pb-16"
+      className="relative flex min-h-[calc(100vh-4rem)] scroll-mt-16 items-center overflow-hidden border-b border-[var(--border)] pt-24 pb-12 sm:pt-26 sm:pb-16"
     >
       <div
         aria-hidden="true"
@@ -36,7 +36,7 @@ const Hero = () => {
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.45, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-              className="font-serif-display mt-5 text-[42px] font-normal leading-[1.03] tracking-[-0.028em] text-[var(--text)] sm:text-5xl lg:text-[66px]"
+              className="font-serif-display mt-5 text-[36px] font-normal leading-[1.04] tracking-[-0.028em] text-[var(--text)] sm:text-5xl lg:text-[66px]"
             >
               I build <em className="italic">simple, reliable</em> web apps
               <span className="text-[var(--accent)]">.</span>

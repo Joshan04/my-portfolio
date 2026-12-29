@@ -16,7 +16,7 @@ const directLinks = [
 type Status = 'idle' | 'loading' | 'success' | 'error';
 
 const fieldClasses =
-  'w-full border-b border-[var(--border-strong)] bg-transparent px-0 py-3 text-sm text-[var(--text)] ' +
+  'w-full border-b border-[var(--border-strong)] bg-transparent px-0 py-3 text-base sm:text-sm text-[var(--text)] ' +
   'placeholder-[var(--text-subtle)] outline-none transition-colors ' +
   'focus:border-[var(--accent)] disabled:opacity-50';
 
@@ -51,7 +51,7 @@ const Contact = () => {
   const busy = status === 'loading';
 
   return (
-    <section id="contact" className="relative py-20 sm:py-24 lg:py-28">
+    <section id="contact" className="relative scroll-mt-16 py-20 sm:py-24 lg:py-28">
       <Container>
         <div className="grid gap-12 lg:grid-cols-[0.95fr_1.05fr] lg:gap-16">
           <Reveal>

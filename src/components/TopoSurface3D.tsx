@@ -277,8 +277,8 @@ export function TopoSurface3D() {
 
     gl.useProgram(program);
 
-    // Build 84 x 84 vertex terrain grid
-    const segs = 84;
+    // Lighter mesh on narrow screens for smoother mobile scrolling and battery life
+    const segs = window.innerWidth < 640 ? 56 : 84;
     const vertices: number[] = [];
     const indices: number[] = [];
     for (let y = 0; y <= segs; y++) {
@@ -415,20 +415,47 @@ export function TopoSurface3D() {
     canvas.addEventListener('webglcontextlost', onContextLost);
 
     let rafId = 0;
+    let isVisible = true;
     const loop = (now: number) => {
+      if (!isVisible) {
+        rafId = 0;
+        return;
+      }
       draw(now);
       rafId = window.requestAnimationFrame(loop);
     };
 
+    const startLoop = () => {
+      if (!reducedMotion && isVisible && rafId === 0) {
+        rafId = window.requestAnimationFrame(loop);
+      }
+    };
+
+    const visibilityObserver = new IntersectionObserver(
+      ([entry]) => {
+        isVisible = entry.isIntersecting;
+        if (isVisible) {
+          draw(performance.now());
+          startLoop();
+        } else if (rafId !== 0) {
+          window.cancelAnimationFrame(rafId);
+          rafId = 0;
+        }
+      },
+      { threshold: 0 }
+    );
+    visibilityObserver.observe(container);
+
     if (reducedMotion) {
       draw(performance.now());
     } else {
-      rafId = window.requestAnimationFrame(loop);
+      startLoop();
     }
 
     return () => {
       renderOnceRef.current = null;
-      window.cancelAnimationFrame(rafId);
+      if (rafId !== 0) window.cancelAnimationFrame(rafId);
+      visibilityObserver.disconnect();
       ro.disconnect();
       container.removeEventListener('pointermove', handleMove);
       container.removeEventListener('pointerleave', handleLeave);
@@ -446,8 +473,8 @@ export function TopoSurface3D() {
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[340px] w-full cursor-crosshair items-center justify-center sm:h-[420px] lg:h-[480px]"
-      aria-label="Interactive 3D surface. Move your cursor or click to make ripples."
+      className="relative flex h-[300px] w-full cursor-crosshair items-center justify-center sm:h-[420px] lg:h-[480px]"
+      aria-label="Interactive 3D surface. Move your cursor or tap to make ripples."
     >
       {fallback ? (
         <TopoFallback isDark={theme === 'dark'} />
@@ -455,7 +482,8 @@ export function TopoSurface3D() {
         <canvas ref={canvasRef} className="block h-full w-full" />
       )}
       <span className="pointer-events-none absolute right-2 bottom-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-        Move or click to ripple
+        <span className="sm:hidden">Tap to ripple</span>
+        <span className="hidden sm:inline">Move or click to ripple</span>
       </span>
     </div>
   );
