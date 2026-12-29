@@ -481,10 +481,6 @@ export function TopoSurface3D() {
       ) : (
         <canvas ref={canvasRef} className="block h-full w-full" />
       )}
-      <span className="pointer-events-none absolute right-2 bottom-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--text-subtle)]">
-        <span className="sm:hidden">Tap to ripple</span>
-        <span className="hidden sm:inline">Move or click to ripple</span>
-      </span>
     </div>
   );
 }
