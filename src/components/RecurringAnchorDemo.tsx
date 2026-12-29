@@ -1,25 +1,15 @@
 'use client';
 
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
+import { getAnchoredDate } from '../lib/billing';
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'] as const;
+const MONTH_INDEXES = [0, 1, 2, 3, 4, 5];
 const ANCHORS = [
   { day: 15, label: '15th' },
   { day: 29, label: '29th' },
   { day: 30, label: '30th' },
   { day: 31, label: '31st' },
 ] as const;
-
-function getAnchoredDate(year: number, monthIndex: number, anchorDay: number) {
-  const lastDay = new Date(year, monthIndex + 1, 0).getDate();
-  const day = Math.min(anchorDay, lastDay);
-  return {
-    day,
-    clamped: day < anchorDay,
-    label: `${MONTHS[monthIndex]} ${day}`,
-  };
-}
 
 export function RecurringAnchorDemo() {
   const [anchor, setAnchor] = useState<number>(31);
@@ -44,8 +34,9 @@ export function RecurringAnchorDemo() {
               <button
                 key={day}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setAnchor(day)}
-                className={`rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
+                className={`min-h-10 min-w-11 rounded-md px-2.5 py-1 font-mono text-xs transition-colors ${
                   active
                     ? 'bg-[var(--accent)] font-medium text-[var(--accent-fg)]'
                     : 'border border-[var(--border)] text-[var(--text-muted)] hover:border-[var(--border-strong)] hover:text-[var(--text)]'
@@ -58,16 +49,13 @@ export function RecurringAnchorDemo() {
         </div>
       </div>
 
-      <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
-        {MONTHS.map((_, idx) => {
+      <div aria-live="polite" className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-6">
+        {MONTH_INDEXES.map((idx) => {
           const item = getAnchoredDate(year, idx, anchor);
           return (
-            <motion.div
+            <div
               key={`${anchor}-${idx}`}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.12 }}
-              className={`rounded-lg border px-2.5 py-2 text-center ${
+              className={`fade-up rounded-lg border px-2.5 py-2 text-center ${
                 item.clamped
                   ? 'border-[var(--accent)]/60 bg-[var(--accent-soft)]'
                   : 'border-[var(--border)] bg-[var(--surface)]'
@@ -83,7 +71,7 @@ export function RecurringAnchorDemo() {
               >
                 {item.clamped ? 'Short month' : 'Regular'}
               </div>
-            </motion.div>
+            </div>
           );
         })}
       </div>

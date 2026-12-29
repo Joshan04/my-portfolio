@@ -1,5 +1,5 @@
 import Navbar from '@/src/components/Navbar';
-import { ScrollProgress } from '@/src/components/MotionPrimitives';
+import { MotionProvider, ScrollProgress } from '@/src/components/MotionPrimitives';
 import Hero from '@/src/sections/Hero';
 import Projects from '@/src/sections/Projects';
 import About from '@/src/sections/About';
@@ -8,14 +8,23 @@ import Footer from '@/src/sections/Footer';
 
 export default function Home() {
   return (
-    <main className="relative w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)]">
+    <MotionProvider>
+      <a href="#main" className="skip-link">
+        Skip to content
+      </a>
       <ScrollProgress />
       <Navbar />
-      <Hero />
-      <Projects />
-      <About />
-      <Contact />
+      <main
+        id="main"
+        tabIndex={-1}
+        className="relative w-full overflow-x-clip bg-[var(--bg)] text-[var(--text)] outline-none"
+      >
+        <Hero />
+        <Projects />
+        <About />
+        <Contact />
+      </main>
       <Footer />
-    </main>
+    </MotionProvider>
   );
 }

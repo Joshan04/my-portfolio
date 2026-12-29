@@ -1,65 +1,45 @@
-#  Personal Portfolio
+# Boluwatife Ojo: Portfolio
 
-A professional, high-performance personal portfolio built to showcase engineering work, technical skills, and a user-centric approach to software development.
+My personal portfolio, live at [my-portfolio-josh.vercel.app](https://my-portfolio-josh.vercel.app).
+It features two projects, Good Ledger and Taskflow, and a working contact form.
 
-##  Tech Stack
+## Tech stack
 
-This project is built with modern, scalable technologies:
+Next.js (App Router), React, TypeScript, Tailwind CSS v4, Framer Motion, WebGL and Resend.
 
-- **Framework**: [Next.js (App Router)](https://nextjs.org/)
-- **UI Library**: [React](https://react.dev/)
-- **Language**: [TypeScript](https://www.typescriptlang.org/)
-- **Styling**: [Tailwind CSS v4](https://tailwindcss.com/)
-- **Email API**: [Resend](https://resend.com/)
+## Worth a look
 
-##  Features
+- **3D hero** ([TopoSurface3D.tsx](src/components/TopoSurface3D.tsx)): plain WebGL with no 3D library. It pauses off screen and falls back to an SVG.
+- **Contact endpoint** ([route.ts](app/api/contact/route.ts)): validates input, limits repeat messages and reports failed sends.
+- **Billing date demo** ([billing.ts](src/lib/billing.ts)): the rule Good Ledger uses for bills due on the 29th, 30th or 31st.
 
-- **Responsive Design**: Flawless experience across all devices with carefully crafted mobile and desktop states (including touch-safe hover interactions).
-- **Premium Aesthetics**: Clean, modern dark mode UI with glassmorphism effects, strategic glow highlights, and subtle micro-interactions.
-- **Contact Form**: Integrated functional contact form utilizing the Resend API for direct communication.
-- **Dynamic Projects Showcase**: Highlight featured work (like Taskflow) with dedicated problem/solution breakdowns and live links.
-- **Performance Optimized**: Built on Next.js Turbopack with strict adherence to Web Vitals and SEO best practices.
+## Run locally
 
-##  Getting Started
-
-First, install the dependencies:
+Requires Node.js 22.12 or newer.
 
 ```bash
 npm install
-```
-
-Next, duplicate the `.env.local.example` or set up the environment variables (specifically for Resend):
-
-```bash
-RESEND_API_KEY=your_resend_api_key_here
-```
-
-Then, run the development server:
-
-```bash
+cp .env.example .env.local
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Add a [Resend](https://resend.com/api-keys) key to `.env.local` to send mail from the contact form.
+Then open [localhost:3000](http://localhost:3000).
 
-##  Project Structure
-
-- `app/` - Next.js App Router layout and pages.
-- `src/components/` - Reusable UI components (Navbar, Container, etc.).
-- `src/sections/` - Major page sections (Hero, About, Projects, Skills, Approach, Contact, Footer).
-- `src/lib/` - Utility functions and shared constants (e.g., social links).
-- `public/` - Static assets and media.
-
-##  Deployment
-
-This platform is ready for seamless deployment on [Vercel](https://vercel.com/):
+## Checks
 
 ```bash
+npm run lint
+npm test
 npm run build
 ```
 
-Then follow Vercel's standard deployment flow. Ensure that your `RESEND_API_KEY` is added to the production environment variables.
+GitHub Actions runs all three on every push to `main` and on pull requests.
 
----
+## Structure
 
-*Designed and engineered with a focus on reliability, speed, and user experience.*
+- `app/`: page, metadata, link preview image and the contact endpoint
+- `src/sections/`: Hero, Projects, About, Contact and Footer
+- `src/components/`: shared interface pieces
+- `src/data/`: project content
+- `src/lib/`: links, site details and shared logic

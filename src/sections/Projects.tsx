@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useRef, useState } from 'react';
+import React, { useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ArrowUpRight, Clock } from 'lucide-react';
@@ -14,6 +14,8 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
   const [activeKey, setActiveKey] = useState(project.screens[0].key);
   const frameRef = useRef<HTMLDivElement>(null);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0 });
+  const baseId = useId();
+  const hasTabs = project.screens.length > 1;
 
   const activeScreen =
     project.screens.find((s) => s.key === activeKey) ?? project.screens[0];
@@ -28,12 +30,29 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
     setTilt({ rx: -py * 4.5, ry: px * 5.5 });
   };
 
+  // Standard tab keyboard behaviour: arrows, Home and End move between tabs.
+  const onTabKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    const { screens } = project;
+    const index = screens.findIndex((s) => s.key === activeKey);
+    const next = {
+      ArrowRight: (index + 1) % screens.length,
+      ArrowLeft: (index - 1 + screens.length) % screens.length,
+      Home: 0,
+      End: screens.length - 1,
+    }[e.key];
+    if (next === undefined) return;
+    e.preventDefault();
+    setActiveKey(screens[next].key);
+    e.currentTarget.querySelectorAll<HTMLElement>('[role="tab"]')[next].focus();
+  };
+
   return (
     <div>
-      {project.screens.length > 1 && (
+      {hasTabs && (
         <div
           role="tablist"
           aria-label={`${project.title} screens`}
+          onKeyDown={onTabKeyDown}
           className="mb-4 flex items-center gap-5 border-b border-[var(--border)]"
         >
           {project.screens.map((screen) => {
@@ -43,9 +62,12 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
                 key={screen.key}
                 type="button"
                 role="tab"
+                id={`${baseId}-tab-${screen.key}`}
                 aria-selected={active}
+                aria-controls={`${baseId}-panel`}
+                tabIndex={active ? 0 : -1}
                 onClick={() => setActiveKey(screen.key)}
-                className={`relative pb-2.5 font-mono text-xs transition-colors ${
+                className={`relative min-h-11 px-1 font-mono text-xs transition-colors ${
                   active
                     ? 'font-medium text-[var(--text)]'
                     : 'text-[var(--text-subtle)] hover:text-[var(--text-muted)]'
@@ -67,6 +89,11 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
 
       <div
         ref={frameRef}
+        {...(hasTabs && {
+          id: `${baseId}-panel`,
+          role: 'tabpanel',
+          'aria-labelledby': `${baseId}-tab-${activeScreen.key}`,
+        })}
         onPointerMove={onMove}
         onPointerLeave={() => setTilt({ rx: 0, ry: 0 })}
         style={{ perspective: '1400px' }}
@@ -83,6 +110,7 @@ function ScreenShowcase({ project }: { project: ProjectEntry }) {
             alt={activeScreen.alt}
             width={1598}
             height={955}
+            sizes="(min-width: 1152px) 1088px, 100vw"
             className="block h-auto w-full"
           />
         </div>

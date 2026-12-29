@@ -37,7 +37,7 @@ export const PROJECTS: ProjectEntry[] = [
     stack: 'Vue 3 · Vite · Express · SQLite · Sessions',
     live: LINKS.projects.goodLedger.live,
     github: LINKS.projects.goodLedger.github,
-    hostingNote: 'Hosted on a free Render server, so the first load can take about 30 seconds.',
+    hostingNote: 'Hosted on a free Render server, so the first load can take about 30 seconds. Try it with the demo account, as saved data may be erased.',
     screens: [
       {
         key: 'overview',
@@ -63,7 +63,7 @@ export const PROJECTS: ProjectEntry[] = [
     details: [
       'Fixed date and tag pickers so they open in the right spot on both mobile and desktop.',
       'Connected Zustand and Firestore so lists, subtasks, notes, and filters stay fast.',
-      'Made it installable as a PWA with quick search (⌘K), lists, tags, and dark or light mode.',
+      'Made it installable as a PWA with quick search, lists, tags, and dark or light mode.',
     ],
     stack: 'React · TypeScript · Vite · Tailwind · Zustand · Firebase',
     live: LINKS.projects.taskflow.live,

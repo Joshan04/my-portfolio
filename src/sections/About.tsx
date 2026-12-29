@@ -26,6 +26,7 @@ const About = () => {
                   alt="Boluwatife Ojo"
                   width={560}
                   height={640}
+                  sizes="280px"
                   className="h-full w-full object-cover"
                 />
               </div>

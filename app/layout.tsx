@@ -1,17 +1,31 @@
 import type { Metadata } from "next";
+import { Geist, Geist_Mono, Newsreader } from "next/font/google";
 import { ThemeProvider } from "@/src/components/ThemeProvider";
+import { SITE } from "@/src/lib/site";
 import "./globals.css";
 
+const geist = Geist({ subsets: ["latin"], variable: "--font-geist" });
+const geistMono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-newsreader",
+});
+
 export const metadata: Metadata = {
-  title: "Boluwatife Ojo",
-  description:
-    "Full-stack developer building simple, reliable web apps like Good Ledger and Taskflow.",
+  metadataBase: new URL(SITE.url),
+  title: SITE.title,
+  description: SITE.description,
+  alternates: { canonical: "/" },
   openGraph: {
-    title: "Boluwatife Ojo",
-    description:
-      "Full-stack developer building simple, reliable web apps like Good Ledger and Taskflow.",
+    title: SITE.title,
+    description: SITE.description,
+    url: "/",
+    siteName: SITE.name,
     type: "website",
   },
+  twitter: { card: "summary_large_image" },
 };
 
 const themeInitScript = `
@@ -32,15 +46,14 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" data-theme="dark" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="dark"
+      className={`${geist.variable} ${geistMono.variable} ${newsreader.variable}`}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link
-          href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
-          rel="stylesheet"
-        />
       </head>
       <body className="antialiased">
         <ThemeProvider>{children}</ThemeProvider>

@@ -152,7 +152,7 @@ const FRAGMENT_SHADER = `
     color += (uIsDark > 0.5 ? vec3(0.95, 0.94, 0.90) : vec3(0.10, 0.12, 0.10)) * grid * (uIsDark > 0.5 ? 0.045 : 0.038);
 
     // Specular liquid-glass / ceramic highlight + Fresnel rim
-    color += uKeyColor * spec * (uIsDark > 0.5 ? 0.58 : 0.42);
+    color += uKeyColor * spec * (uIsDark > 0.5 ? 0.58 : 0.10);
     color += uAccentColor * fresnel * (uIsDark > 0.5 ? 0.38 : 0.18);
 
     // Smooth radial edge fade so the 3D surface floats seamlessly inside the hero
@@ -181,8 +181,8 @@ const THEME_UNIFORMS: Record<'dark' | 'light', ThemeUniforms> = {
     isDark: 1.0,
   },
   light: {
-    base: [0.855, 0.835, 0.785],   // Warm alabaster shadow tone
-    crest: [0.975, 0.965, 0.940],  // Sculpted warm paper ceramic
+    base: [0.760, 0.745, 0.690],   // Warm alabaster shadow tone
+    crest: [0.900, 0.885, 0.845],  // Sculpted warm paper ceramic
     accent: [0.173, 0.373, 0.220], // #2c5f38 botanical green contours
     key: [1.0, 0.99, 0.96],        // Soft daylight highlight
     isDark: 0.0,
@@ -323,7 +323,8 @@ export function TopoSurface3D() {
 
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.BLEND);
-    gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
+    // Alpha is blended separately so faded edges mix with the page instead of glowing white.
+    gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
 
     let aspect = 1.2;
     const resize = () => {
@@ -474,6 +475,7 @@ export function TopoSurface3D() {
     <div
       ref={containerRef}
       className="relative flex h-[300px] w-full cursor-crosshair items-center justify-center sm:h-[420px] lg:h-[480px]"
+      role="img"
       aria-label="Interactive 3D surface. Move your cursor or tap to make ripples."
     >
       {fallback ? (

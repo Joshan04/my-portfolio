@@ -1,7 +1,12 @@
 'use client';
 
-import React from 'react';
-import { motion, useScroll, useSpring } from 'framer-motion';
+import React, { useEffect, useRef } from 'react';
+import { MotionConfig, motion, useScroll, useSpring } from 'framer-motion';
+
+/** Makes every Framer Motion animation follow the visitor's reduced-motion setting. */
+export function MotionProvider({ children }: { children: React.ReactNode }) {
+  return <MotionConfig reducedMotion="user">{children}</MotionConfig>;
+}
 
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
@@ -27,16 +32,48 @@ interface RevealProps {
   y?: number;
 }
 
+/**
+ * Fades content in as it scrolls into view. The server sends it visible, and only
+ * content still below the screen is hidden, so nothing depends on JavaScript to be read.
+ */
 export function Reveal({ children, className, delay = 0, y = 20 }: RevealProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (element.getBoundingClientRect().top < window.innerHeight) return;
+
+    element.style.opacity = '0';
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      element.style.opacity = '';
+      element.animate(
+        [
+          { opacity: 0, transform: `translateY(${y}px)` },
+          { opacity: 1, transform: 'none' },
+        ],
+        {
+          duration: 550,
+          delay: delay * 1000,
+          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
+          fill: 'backwards',
+        }
+      );
+    });
+    observer.observe(element);
+
+    return () => {
+      observer.disconnect();
+      element.style.opacity = '';
+    };
+  }, [delay, y]);
+
   return (
-    <motion.div
-      initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 'some' }}
-      transition={{ duration: 0.55, delay, ease: [0.22, 1, 0.36, 1] }}
-      className={className}
-    >
+    <div ref={ref} className={className}>
       {children}
-    </motion.div>
+    </div>
   );
 }
