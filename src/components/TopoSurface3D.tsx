@@ -234,6 +234,8 @@ export function TopoSurface3D() {
   const themeRef = useRef<'dark' | 'light'>(theme);
   const renderOnceRef = useRef<(() => void) | null>(null);
   const [fallback, setFallback] = useState(false);
+  // Changes when the browser hands back a lost graphics context, to rebuild the scene
+  const [contextVersion, setContextVersion] = useState(0);
 
   // Immediately sync theme uniform with zero React transition lag
   useEffect(() => {
@@ -247,7 +249,7 @@ export function TopoSurface3D() {
     if (!container || !canvas) return;
 
     const gl =
-      canvas.getContext('webgl', { alpha: true, antialias: true, powerPreference: 'high-performance' }) ||
+      canvas.getContext('webgl', { alpha: true, antialias: true }) ||
       canvas.getContext('experimental-webgl', { alpha: true, antialias: true }) as WebGLRenderingContext | null;
 
     if (!gl) {
@@ -255,24 +257,43 @@ export function TopoSurface3D() {
       return;
     }
 
+    // Phones often drop graphics contexts in the background. Show the still drawing
+    // until the browser restores this one, then rebuild.
+    let contextWasLost = false;
+    const onContextLost = (e: Event) => {
+      e.preventDefault();
+      contextWasLost = true;
+      setFallback(true);
+    };
+    const onContextRestored = () => {
+      setFallback(false);
+      setContextVersion((version) => version + 1);
+    };
+    canvas.addEventListener('webglcontextlost', onContextLost);
+    canvas.addEventListener('webglcontextrestored', onContextRestored);
+    const removeContextListeners = () => {
+      canvas.removeEventListener('webglcontextlost', onContextLost);
+      canvas.removeEventListener('webglcontextrestored', onContextRestored);
+    };
+
     const vs = compileShader(gl, gl.VERTEX_SHADER, VERTEX_SHADER);
     const fs = compileShader(gl, gl.FRAGMENT_SHADER, FRAGMENT_SHADER);
     if (!vs || !fs) {
       queueMicrotask(() => setFallback(true));
-      return;
+      return removeContextListeners;
     }
 
     const program = gl.createProgram();
     if (!program) {
       queueMicrotask(() => setFallback(true));
-      return;
+      return removeContextListeners;
     }
     gl.attachShader(program, vs);
     gl.attachShader(program, fs);
     gl.linkProgram(program);
     if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
       queueMicrotask(() => setFallback(true));
-      return;
+      return removeContextListeners;
     }
 
     gl.useProgram(program);
@@ -355,6 +376,8 @@ export function TopoSurface3D() {
     };
 
     const handleDown = (e: PointerEvent) => {
+      // A tap has no hover before it, so lean towards the finger as well
+      handleMove(e);
       const rect = container.getBoundingClientRect();
       ripple.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       ripple.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
@@ -406,14 +429,9 @@ export function TopoSurface3D() {
 
     container.addEventListener('pointermove', handleMove, { passive: true });
     container.addEventListener('pointerleave', handleLeave, { passive: true });
+    container.addEventListener('pointercancel', handleLeave, { passive: true });
     container.addEventListener('pointerdown', handleDown, { passive: true });
     window.addEventListener('scroll', handleScroll, { passive: true });
-
-    const onContextLost = (e: Event) => {
-      e.preventDefault();
-      setFallback(true);
-    };
-    canvas.addEventListener('webglcontextlost', onContextLost);
 
     let rafId = 0;
     let isVisible = true;
@@ -460,29 +478,29 @@ export function TopoSurface3D() {
       ro.disconnect();
       container.removeEventListener('pointermove', handleMove);
       container.removeEventListener('pointerleave', handleLeave);
+      container.removeEventListener('pointercancel', handleLeave);
       container.removeEventListener('pointerdown', handleDown);
       window.removeEventListener('scroll', handleScroll);
-      canvas.removeEventListener('webglcontextlost', onContextLost);
+      removeContextListeners();
+      if (contextWasLost) return; // The browser has already discarded these
       gl.deleteBuffer(vBuf);
       gl.deleteBuffer(iBuf);
       gl.deleteShader(vs);
       gl.deleteShader(fs);
       gl.deleteProgram(program);
     };
-  }, []);
+  }, [contextVersion]);
 
   return (
     <div
       ref={containerRef}
-      className="relative flex h-[300px] w-full cursor-crosshair items-center justify-center sm:h-[420px] lg:h-[480px]"
+      className="relative flex h-[300px] w-full touch-pan-y cursor-crosshair items-center justify-center sm:h-[420px] lg:h-[480px]"
       role="img"
-      aria-label="Interactive 3D surface. Move your cursor or tap to make ripples."
+      aria-label="Interactive 3D surface. Move your cursor or drag to tilt it, and click or tap to make ripples."
     >
-      {fallback ? (
-        <TopoFallback isDark={theme === 'dark'} />
-      ) : (
-        <canvas ref={canvasRef} className="block h-full w-full" />
-      )}
+      {fallback && <TopoFallback isDark={theme === 'dark'} />}
+      {/* Stays mounted while hidden, because only this canvas can regain its context */}
+      <canvas ref={canvasRef} className={fallback ? 'hidden' : 'block h-full w-full'} />
     </div>
   );
 }
